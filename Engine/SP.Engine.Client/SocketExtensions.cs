@@ -99,11 +99,11 @@ namespace SP.Engine.Client
                 return;
             }
 
-            var e = new SocketAsyncEventArgs();
-            e.Completed += OnConnectCompleted;
             var ipEndPoint = new IPEndPoint(address, dnsConnectState.Port);
-            e.RemoteEndPoint = ipEndPoint;
-            e.UserToken = dnsConnectState;
+            var e = CreateSocketAsyncEventArgs(
+                ipEndPoint,
+                dnsConnectState.Callback,
+                dnsConnectState.State);
 
             if (!socket.ConnectAsync(e))
                 OnConnectCompleted(socket, e);

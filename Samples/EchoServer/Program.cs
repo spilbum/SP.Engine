@@ -8,9 +8,9 @@ internal static class Program
 {
     private static async Task Main(string[] args)
     {
-        if (args.Length < 1 || !int.TryParse(args[0], out var port))
+        if (args.Length < 1 || !int.TryParse(args[0], out var port) || !int.TryParse(args[1], out var udpPort))
         {
-            Console.WriteLine("Usage: EchoServer.exe <port>");
+            Console.WriteLine("Usage: EchoServer.exe <port> <udpPort>");
             return;
         }
 
@@ -18,7 +18,7 @@ internal static class Program
             .SetCategory("Echo")
             .SetName(nameof(EchoServer))
             .Listen(port)
-            .Listen(20000, mode: SocketMode.Udp)
+            .Listen(udpPort, mode: SocketMode.Udp)
             .AddAssembly(typeof(TcpEchoAck).Assembly)
             .WithEntryAssembly()
             .RunAsync();

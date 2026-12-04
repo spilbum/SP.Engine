@@ -10,7 +10,10 @@ namespace SP.Engine.Runtime.Security
         private const int SaltSize = 4;
         private const int CounterSize = 8;
 
-        private AesGcm _aesGcm;
+        private AesGcm _encryptGcm;
+        private AesGcm _decryptGcm;
+        private readonly object _encryptLock = new object();
+        private readonly object _decryptLock = new object();
         private bool _disposed;
 
         private readonly uint _salt;
@@ -20,7 +23,8 @@ namespace SP.Engine.Runtime.Security
         {
             if (key == null) throw new ArgumentNullException(nameof(key));
             if (key.Length != 32) throw new ArgumentException("AES-256 requires a 32-byte key.");
-            _aesGcm = new AesGcm(key);
+            _encryptGcm = new AesGcm(key);
+            _decryptGcm = new AesGcm(key);
             
             Span<byte> saltSpan = stackalloc byte[SaltSize];
             RandomNumberGenerator.Fill(saltSpan);
@@ -35,29 +39,30 @@ namespace SP.Engine.Runtime.Security
 
         public int Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
         {
-            ThrowIfDisposed();
-        
-            // nonce 구성: salt(4) + counter(8)
-            var nonce = destination[..NonceSize];
-            var counter = ++_counter;
+            lock (_encryptLock)
+            {
+                ThrowIfDisposed();
 
-            BitConverter.TryWriteBytes(nonce[..SaltSize], _salt);
-            BitConverter.TryWriteBytes(nonce.Slice(SaltSize, CounterSize), counter);
-            
-            // 암호화 수행
-            _aesGcm.Encrypt(
-                nonce, 
-                source, 
-                destination.Slice(NonceSize, source.Length), 
-                destination.Slice(NonceSize + source.Length, TagSize));  
-                
-            return NonceSize + source.Length + TagSize;
+                // nonce 구성: salt(4) + counter(8)
+                var nonce = destination[..NonceSize];
+                var counter = ++_counter;
+
+                BitConverter.TryWriteBytes(nonce[..SaltSize], _salt);
+                BitConverter.TryWriteBytes(nonce.Slice(SaltSize, CounterSize), counter);
+
+                // 암호화 수행
+                _encryptGcm.Encrypt(
+                    nonce,
+                    source,
+                    destination.Slice(NonceSize, source.Length),
+                    destination.Slice(NonceSize + source.Length, TagSize));
+
+                return NonceSize + source.Length + TagSize;
+            }
         }
 
         public int Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
         {
-            ThrowIfDisposed();
-
             if (source.Length < NonceSize + TagSize)
                 throw new CryptographicException("Ciphertext too short.");
 
@@ -68,25 +73,38 @@ namespace SP.Engine.Runtime.Security
             var tag = source.Slice(NonceSize + ciphertextLength, TagSize);
 
             // 2. 복호화 및 인증
-            try
+            lock (_decryptLock)
             {
-                _aesGcm.Decrypt(nonce, ciphertext, tag, destination[..ciphertextLength]);
-                return ciphertextLength;   
-            }
-            catch (CryptographicException e)
-            {
-                // 데이터가 변조되었거나 키가 틀린 경우
-                throw new CryptographicException("Decryption failed (Integrity check failed).", e);
+                ThrowIfDisposed();
+
+                try
+                {
+                    _decryptGcm.Decrypt(nonce, ciphertext, tag, destination[..ciphertextLength]);
+                    return ciphertextLength;
+                }
+                catch (CryptographicException e)
+                {
+                    // 데이터가 변조되었거나 키가 틀린 경우
+                    throw new CryptographicException("Decryption failed (Integrity check failed).", e);
+                }
             }
         }
 
         public void Dispose()
         {
-            if (_disposed) return;
-            _aesGcm?.Dispose();
-            _aesGcm = null;
-            _disposed = true;
-            GC.SuppressFinalize(this);
+            lock (_encryptLock)
+            {
+                lock (_decryptLock)
+                {
+                    if (_disposed) return;
+                    _disposed = true;
+                    _encryptGcm?.Dispose();
+                    _encryptGcm = null;
+                    _decryptGcm?.Dispose();
+                    _decryptGcm = null;
+                    GC.SuppressFinalize(this);
+                }
+            }
         }
 
         private void ThrowIfDisposed()
