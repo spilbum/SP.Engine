@@ -22,6 +22,7 @@ public sealed class BenchMetrics
     private long _receivedPackets;
     private long _sentBytes;
     private long _receivedBytes;
+    private long _sendFailed;
     private long _errors;
     private volatile bool _recording;
 
@@ -39,6 +40,7 @@ public sealed class BenchMetrics
         Interlocked.Exchange(ref _receivedPackets, 0);
         Interlocked.Exchange(ref _sentBytes, 0);
         Interlocked.Exchange(ref _receivedBytes, 0);
+        Interlocked.Exchange(ref _sendFailed, 0);
         Interlocked.Exchange(ref _errors, 0);
         _recorder.Reset();
         _totalHistogram.Reset();
@@ -65,6 +67,12 @@ public sealed class BenchMetrics
         _recorder.RecordValue(us);
     }
 
+    public void RecordSendFailed()
+    {
+        if (!_recording) return;
+        Interlocked.Increment(ref _sendFailed);
+    }
+
     public void RecordError()
     {
         Interlocked.Increment(ref _errors);
@@ -78,6 +86,7 @@ public sealed class BenchMetrics
         return new IntervalSnapshot(
             SentPackets: Interlocked.Read(ref _sentPackets),
             ReceivedPackets: Interlocked.Read(ref _receivedPackets),
+            SendFailed: Interlocked.Read(ref _sendFailed),
             Errors: Interlocked.Read(ref _errors),
             IntervalCount: _intervalHistogram.TotalCount,
             IntervalP50Ms: _intervalHistogram.TotalCount > 0 ? _intervalHistogram.GetValueAtPercentile(50.0) / 1000.0 : 0,
@@ -94,6 +103,7 @@ public sealed class BenchMetrics
         var recv = Interlocked.Read(ref _receivedPackets);
         var sentBytes = Interlocked.Read(ref _sentBytes);
         var recvBytes = Interlocked.Read(ref _receivedBytes);
+        var sendFailed = Interlocked.Read(ref _sendFailed);
         var errors = Interlocked.Read(ref _errors);
         var count = _totalHistogram.TotalCount;
 
@@ -105,10 +115,12 @@ public sealed class BenchMetrics
             Mode = options.Mode.ToString(),
             Connections = options.Connections,
             TargetPps = options.TargetPps,
+            MaxInFlight = options.MaxInFlight,
             PayloadSize = options.PayloadSize,
             DurationSeconds = actualDurationSeconds,
             SentPackets = sent,
             ReceivedPackets = recv,
+            SendFailed = sendFailed,
             SentPps = actualDurationSeconds > 0 ? sent / actualDurationSeconds : 0,
             ReceivedPps = actualDurationSeconds > 0 ? recv / actualDurationSeconds : 0,
             SentMbps = actualDurationSeconds > 0 ? (sentBytes * 8.0) / (actualDurationSeconds * 1_000_000.0) : 0,
@@ -129,6 +141,7 @@ public sealed class BenchMetrics
 public readonly record struct IntervalSnapshot(
     long SentPackets,
     long ReceivedPackets,
+    long SendFailed,
     long Errors,
     long IntervalCount,
     double IntervalP50Ms,
@@ -143,10 +156,12 @@ public sealed class FinalReport
     public string Mode { get; init; } = string.Empty;
     public int Connections { get; init; }
     public int TargetPps { get; init; }
+    public int MaxInFlight { get; init; }
     public int PayloadSize { get; init; }
     public double DurationSeconds { get; init; }
     public long SentPackets { get; init; }
     public long ReceivedPackets { get; init; }
+    public long SendFailed { get; init; }
     public double SentPps { get; init; }
     public double ReceivedPps { get; init; }
     public double SentMbps { get; init; }
@@ -167,12 +182,14 @@ public sealed class FinalReport
         sb.AppendLine($"# SP.Engine 1:1 Echo Benchmark Report ({TimestampUtc:yyyy-MM-dd HH:mm:ss} UTC)");
         sb.AppendLine();
         sb.AppendLine($"- **Target**: `{Host}:{Port}` | **Mode**: `{Mode}` | **Connections**: `{Connections}` | **Payload**: `{PayloadSize} B`");
-        sb.AppendLine($"- **Pacing**: `{(TargetPps > 0 ? $"Open-loop {TargetPps:N0} PPS" : "Closed-loop Max")}` | **Duration**: `{DurationSeconds:F2}s`");
+        var inflightLabel = MaxInFlight > 0 ? $", MaxInFlight: {MaxInFlight}" : string.Empty;
+        sb.AppendLine($"- **Pacing**: `{(TargetPps > 0 ? $"Open-loop {TargetPps:N0} PPS" : "Closed-loop Max")}{inflightLabel}` | **Duration**: `{DurationSeconds:F2}s`");
         sb.AppendLine();
         sb.AppendLine("| Metric | Value |");
         sb.AppendLine("| --- | --- |");
         sb.AppendLine($"| Sent Packets | {SentPackets:N0} ({SentPps:N1} PPS, {SentMbps:F2} Mbps) |");
         sb.AppendLine($"| Received Packets | {ReceivedPackets:N0} ({ReceivedPps:N1} PPS, {ReceivedMbps:F2} Mbps) |");
+        sb.AppendLine($"| Send Failed (Backpressure) | {SendFailed:N0} |");
         sb.AppendLine($"| Packet Loss | {LossPercent:F3}% |");
         sb.AppendLine($"| Errors | {Errors:N0} |");
         sb.AppendLine($"| RTT Min / Mean | {RttMinMs:F3} ms / {RttMeanMs:F3} ms |");

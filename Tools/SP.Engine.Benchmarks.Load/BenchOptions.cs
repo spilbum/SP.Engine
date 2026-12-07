@@ -14,6 +14,7 @@ public sealed record BenchOptions
     public TrafficMode Mode { get; init; } = TrafficMode.Tcp;
     public int Connections { get; init; } = 100;
     public int TargetPps { get; init; } = 10000;
+    public int MaxInFlight { get; init; } = 0;
     public int PayloadSize { get; init; } = 128;
     public int WarmupSeconds { get; init; } = 5;
     public int DurationSeconds { get; init; } = 30;
@@ -70,6 +71,10 @@ public sealed record BenchOptions
                     if (!int.TryParse(val, out var rate) || rate < 0) { error = $"Invalid rate: {val}"; return false; }
                     options = options with { TargetPps = rate };
                     break;
+                case "--inflight" or "-i":
+                    if (!int.TryParse(val, out var inflight) || inflight < 0) { error = $"Invalid inflight: {val}"; return false; }
+                    options = options with { MaxInFlight = inflight };
+                    break;
                 case "--size" or "-s":
                     if (!int.TryParse(val, out var size) || size < 0) { error = $"Invalid size: {val}"; return false; }
                     options = options with { PayloadSize = size };
@@ -108,6 +113,7 @@ public sealed record BenchOptions
               --mode, -m <tcp|udp|both>  Traffic mode (default: tcp)
               --connections, -c <n>      Concurrent client sessions (default: 100)
               --rate, -r <pps>           Target total PPS in open-loop; 0 = closed-loop max (default: 10000)
+              --inflight, -i <n>         Max in-flight packets per peer (0 = auto: 1 in closed-loop, uncapped in open-loop)
               --size, -s <bytes>         Echo payload byte size (default: 128)
               --warmup, -w <sec>         Warmup duration in seconds (default: 5)
               --duration, -d <sec>       Measurement duration in seconds (default: 30)

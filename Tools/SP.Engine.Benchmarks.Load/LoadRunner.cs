@@ -57,17 +57,20 @@ public sealed class LoadRunner
 
             var prevRecv = 0L;
             var prevSent = 0L;
+            var prevFail = 0L;
             for (var sec = 1; sec <= _options.DurationSeconds; sec++)
             {
                 await Task.Delay(1000, ct);
                 var snap = _metrics.ConsumeInterval(sec);
                 var deltaSent = snap.SentPackets - prevSent;
                 var deltaRecv = snap.ReceivedPackets - prevRecv;
+                var deltaFail = snap.SendFailed - prevFail;
                 prevSent = snap.SentPackets;
                 prevRecv = snap.ReceivedPackets;
+                prevFail = snap.SendFailed;
 
                 Console.WriteLine(
-                    $"[{sec,3}s/{_options.DurationSeconds}s] Sent: {deltaSent,7:N0}/s | Recv: {deltaRecv,7:N0}/s | P50: {snap.IntervalP50Ms,6:F2}ms | P99: {snap.IntervalP99Ms,6:F2}ms | Err: {snap.Errors}");
+                    $"[{sec,3}s/{_options.DurationSeconds}s] Sent: {deltaSent,7:N0}/s | Recv: {deltaRecv,7:N0}/s | P50: {snap.IntervalP50Ms,6:F2}ms | P99: {snap.IntervalP99Ms,6:F2}ms | Fail: {deltaFail} | Err: {snap.Errors}");
             }
 
             _metrics.StopRecording();
@@ -187,6 +190,8 @@ public sealed class LoadRunner
             ? (double)Stopwatch.Frequency / workerTargetPps
             : 0;
         var nextSendTick = (double)Stopwatch.GetTimestamp();
+        var closedMaxInFlight = _options.MaxInFlight > 0 ? _options.MaxInFlight : 1;
+        var closedBurstPerTick = Math.Min(closedMaxInFlight, 8);
 
         while (!ct.IsCancellationRequested)
         {
@@ -207,7 +212,22 @@ public sealed class LoadRunner
                         peerIdx = (peerIdx + 1) % peers.Count;
                         if (peer.IsConnected)
                         {
-                            SendEcho(peer);
+                            if (_options.MaxInFlight > 0)
+                            {
+                                if (peer.TryAcquireInFlight(_options.MaxInFlight))
+                                {
+                                    if (!SendEcho(peer))
+                                        peer.ReleaseInFlight();
+                                }
+                                else
+                                {
+                                    _metrics.RecordSendFailed();
+                                }
+                            }
+                            else
+                            {
+                                SendEcho(peer);
+                            }
                         }
                         nextSendTick += ticksPerPacket;
                     }
@@ -215,13 +235,20 @@ public sealed class LoadRunner
             }
             else
             {
-                // Closed-loop: keep 1 in-flight packet per peer
+                // Pipelined closed-loop: keep up to closedMaxInFlight packets per peer
                 for (var i = 0; i < peers.Count; i++)
                 {
                     var peer = peers[i];
-                    if (peer.IsConnected && peer.TryMarkInFlight())
+                    if (!peer.IsConnected) continue;
+
+                    for (var b = 0; b < closedBurstPerTick; b++)
                     {
-                        SendEcho(peer);
+                        if (!peer.TryAcquireInFlight(closedMaxInFlight)) break;
+                        if (!SendEcho(peer))
+                        {
+                            peer.ReleaseInFlight();
+                            break;
+                        }
                     }
                 }
             }
@@ -230,20 +257,14 @@ public sealed class LoadRunner
         }
     }
 
-    private void SendEcho(BenchPeer peer)
+    private bool SendEcho(BenchPeer peer)
     {
-        switch (_options.Mode)
+        return _options.Mode switch
         {
-            case TrafficMode.Tcp:
-                peer.SendTcpEcho(_payload);
-                break;
-            case TrafficMode.Udp:
-                peer.SendUdpEcho(_payload);
-                break;
-            case TrafficMode.Both:
-                peer.SendTcpEcho(_payload);
-                peer.SendUdpEcho(_payload);
-                break;
-        }
+            TrafficMode.Tcp => peer.SendTcpEcho(_payload),
+            TrafficMode.Udp => peer.SendUdpEcho(_payload),
+            TrafficMode.Both => peer.SendTcpEcho(_payload) & peer.SendUdpEcho(_payload),
+            _ => false
+        };
     }
 }

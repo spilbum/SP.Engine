@@ -18,33 +18,64 @@ public sealed class BenchPeer : NetPeerBase
         Error += (_, _) => _metrics?.RecordError();
     }
 
-    public bool TryMarkInFlight()
-        => Interlocked.CompareExchange(ref _inFlight, 1, 0) == 0;
-
-    public void SendTcpEcho(byte[] payload)
+    public bool TryAcquireInFlight(int maxInFlight)
     {
-        Send(new TcpEchoReq
+        while (true)
         {
-            SentTicks = Stopwatch.GetTimestamp(),
-            Data = payload
-        });
-        _metrics?.RecordSent(payload.Length);
+            var current = Volatile.Read(ref _inFlight);
+            if (current >= maxInFlight) return false;
+            if (Interlocked.CompareExchange(ref _inFlight, current + 1, current) == current)
+                return true;
+        }
     }
 
-    public void SendUdpEcho(byte[] payload)
+    public void ReleaseInFlight()
     {
-        Send(new UdpEchoReq
+        while (true)
+        {
+            var current = Volatile.Read(ref _inFlight);
+            if (current <= 0) return;
+            if (Interlocked.CompareExchange(ref _inFlight, current - 1, current) == current)
+                return;
+        }
+    }
+
+    public bool SendTcpEcho(byte[] payload)
+    {
+        var ok = Send(new TcpEchoReq
         {
             SentTicks = Stopwatch.GetTimestamp(),
             Data = payload
         });
-        _metrics?.RecordSent(payload.Length);
+
+        if (ok)
+            _metrics?.RecordSent(payload.Length);
+        else
+            _metrics?.RecordSendFailed();
+
+        return ok;
+    }
+
+    public bool SendUdpEcho(byte[] payload)
+    {
+        var ok = Send(new UdpEchoReq
+        {
+            SentTicks = Stopwatch.GetTimestamp(),
+            Data = payload
+        });
+
+        if (ok)
+            _metrics?.RecordSent(payload.Length);
+        else
+            _metrics?.RecordSendFailed();
+
+        return ok;
     }
 
     internal void OnEchoAck(long sentTicks, int payloadLength)
     {
         _metrics?.RecordReceived(sentTicks, payloadLength);
-        Interlocked.Exchange(ref _inFlight, 0);
+        ReleaseInFlight();
         _onAckCallback?.Invoke(this);
     }
 }
