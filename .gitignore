@@ -10,3 +10,4 @@ logs/
 .dockerignore
 docker-compose.yml
 Dockerfile
+benchmarks/
