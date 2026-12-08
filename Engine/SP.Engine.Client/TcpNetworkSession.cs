@@ -15,7 +15,7 @@ namespace SP.Engine.Client
     {
         private static readonly ILogger Logger = LogManager.GetLogger<TcpNetworkSession>();
         private readonly ByteRingBuffer _sendRingBuffer;
-        private int _inSending;
+        private int _isSending;
         private bool _isConnecting;
         private byte[] _receiveBuffer;
         private SocketAsyncEventArgs _receiveEventArgs;
@@ -203,7 +203,7 @@ namespace SP.Engine.Client
             else
             {
                 _socket = null;
-                Interlocked.Exchange(ref _inSending, 0);
+                Interlocked.Exchange(ref _isSending, 0);
             }
 
             try
@@ -289,7 +289,7 @@ namespace SP.Engine.Client
 
         private void TryFlushSend()
         {
-            if (Interlocked.CompareExchange(ref _inSending, 1, 0) == 0)
+            if (Interlocked.CompareExchange(ref _isSending, 1, 0) == 0)
                 StartSend();
         }
         
@@ -304,7 +304,7 @@ namespace SP.Engine.Client
             var socket = _socket;
             if (socket == null)
             {
-                Interlocked.Exchange(ref _inSending, 0);
+                Interlocked.Exchange(ref _isSending, 0);
                 return;
             }
 
@@ -318,7 +318,9 @@ namespace SP.Engine.Client
                 
                 if (segment.Count == 0)
                 {
-                    Interlocked.Exchange(ref _inSending, 0);
+                    Interlocked.Exchange(ref _isSending, 0);
+                    if (_sendRingBuffer.Size > 0 && Interlocked.CompareExchange(ref _isSending, 1, 0) == 0)
+                        continue;
                     return;
                 }
 
@@ -333,7 +335,7 @@ namespace SP.Engine.Client
                 }
                 catch (Exception ex)
                 {
-                    Interlocked.Exchange(ref _inSending, 0);
+                    Interlocked.Exchange(ref _isSending, 0);
                     if (EnsureSocketClosed() && !IsIgnoreException(ex)) OnError(ex);
                 }   
             }
@@ -351,7 +353,7 @@ namespace SP.Engine.Client
         {
             if (e.SocketError != SocketError.Success || e.BytesTransferred == 0)
             {
-                Interlocked.Exchange(ref _inSending, 0);
+                Interlocked.Exchange(ref _isSending, 0);
                 
                 if (EnsureSocketClosed()) OnClosed();
                 if (e.SocketError == SocketError.Success) return false;
@@ -380,7 +382,7 @@ namespace SP.Engine.Client
         {
             if (!IsConnected) return;
             
-            _inSending = 0;
+            _isSending = 0;
             using (var buffer = _sendRingBuffer.Lock()) buffer.Clear();
             
             if (_receiveBuffer != null)

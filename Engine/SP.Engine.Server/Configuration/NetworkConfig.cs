@@ -87,6 +87,14 @@ public sealed class NetworkConfig
     /// </summary>
     public ushort UdpMaxMtu { get; set; } = 1400;
     /// <summary>
+    /// UDP 소켓 송신 버퍼 크기
+    /// </summary>
+    public int UdpSendBufferSize { get; set; } = 1024 * 1024;
+    /// <summary>
+    /// UDP 소켓 수신 버퍼 크기
+    /// </summary>
+    public int UdpReceiveBufferSize { get; set; } = 1024 * 1024;
+    /// <summary>
     /// UDP 파편화 조립기 정리 주기
     /// </summary>
     public int FragmentAssemblerCleanupPeriodSec { get; set; } = 3;

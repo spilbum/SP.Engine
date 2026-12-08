@@ -34,7 +34,7 @@ public sealed class SocketSendContext : IDisposable
 
     private static void OnSendCompleted(object sender, SocketAsyncEventArgs e)
     {
-        if (sender is not TcpNetworkSession ns) return;
+        if (e.UserToken is not TcpNetworkSession ns) return;
         ns.ProcessSend(e);
     }
 

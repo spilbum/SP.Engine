@@ -169,7 +169,7 @@ public sealed class Session(long sessionId) : SessionBase(sessionId)
 
     public override void Close(CloseReason reason)
     {
-        if (reason is CloseReason.TimeOut or CloseReason.Rejected)
+        if (reason is CloseReason.TimeOut or CloseReason.Rejected && IsAuthenticated)
         {
             StartClosing();
             return;

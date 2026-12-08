@@ -1,8 +1,10 @@
 using System;
 using System.Net.Sockets;
 using System.Threading;
+using SP.Core.Logging;
 using SP.Engine.Runtime;
 using SP.Engine.Runtime.Networking;
+using SP.Engine.Server.Logging;
 
 namespace SP.Engine.Server;
 
@@ -158,6 +160,8 @@ public class TcpNetworkSession(Socket client, SocketSendContext sendContext, Soc
             if (segment.Count == 0)
             {
                 Interlocked.Exchange(ref _isSending, 0);
+                if (context.RingBuffer.Size > 0 && Interlocked.CompareExchange(ref _isSending, 1, 0) == 0)
+                    continue;
                 return;
             }
 

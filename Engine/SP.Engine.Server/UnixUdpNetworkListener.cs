@@ -21,8 +21,15 @@ internal sealed class UnixUdpNetworkListener(ListenerInfo info, IEngineConfig co
             for (var i = 0; i < socketCount; i++)
             {
                 var s = CreateSocket();
-                s.SendBufferSize = Config.Network.UdpMaxMtu + 1024;
-                s.ReceiveBufferSize = Config.Network.UdpMaxMtu * 32;
+                try
+                {
+                    s.SendBufferSize = Config.Network.UdpSendBufferSize;
+                    s.ReceiveBufferSize = Config.Network.UdpReceiveBufferSize;
+                }
+                catch
+                {
+                    // 커널 상한 초과 시 OS 기본값 유지
+                }
                 s.Bind(EndPoint);
                 _sockets[i] = s;
 

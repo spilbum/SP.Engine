@@ -47,18 +47,27 @@ public class PeerManager(IEngineConfig config)
     public bool TransitionToOnline(uint peerId, Session session)
     {
         // 대기 목록에서 먼저 제거
-        if (!_reconnectPendingPeers.TryRemove(peerId, out var pending))
-            return false;
-
-        var peer = pending.Peer;
-        if (!_activePeers.TryAdd(peerId, peer))
+        if (_reconnectPendingPeers.TryRemove(peerId, out var pending))
         {
-            peer.Close(CloseReason.InternalError);
-            return false;
+            var peer = pending.Peer;
+            if (!_activePeers.TryAdd(peerId, peer))
+            {
+                peer.Close(CloseReason.InternalError);
+                return false;
+            }
+
+            peer.Online(session);
+            return true;
         }
 
-        peer.Online(session);
-        return true;
+        // 기존 세션이 아직 정리되기 전에 동일 Peer가 재접속한 경우
+        if (_activePeers.TryGetValue(peerId, out var activePeer))
+        {
+            activePeer.Online(session);
+            return true;
+        }
+
+        return false;
     }
 
     public void TransitionToOffline(PeerBase peer, CloseReason reason)

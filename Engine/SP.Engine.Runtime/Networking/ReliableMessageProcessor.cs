@@ -133,7 +133,7 @@ namespace SP.Engine.Runtime.Networking
             if (seq - unaSeq >= _windowSize)
             {
                 Interlocked.Decrement(ref _nextReliableSeq);
-                Console.WriteLine("seq={0}, unaSeq={1}, windowSize={2}", seq, unaSeq, _windowSize);
+                //Console.WriteLine("seq={0}, unaSeq={1}, windowSize={2}", seq, unaSeq, _windowSize);
                 return false;
             }
             
@@ -149,7 +149,7 @@ namespace SP.Engine.Runtime.Networking
                     newMessage.Dispose();
                     _pool.Return(tracker);
                     Interlocked.Decrement(ref _nextReliableSeq);
-                    Console.WriteLine("_windowSlots[{0}] != null", index);
+                    //Console.WriteLine("_windowSlots[{0}] != null", index);
                     return false;
                 }
                 

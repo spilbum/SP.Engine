@@ -59,18 +59,25 @@ internal class SessionAuthReqHandler : ProtocolHandlerBase<Session, SessionAuthR
             {
                 if (!engine.NewPeer(session, out var peer)) return (SessionAuthResult.InternalError, null);
                 if (!peer.TryKeyExchange(req.EncryptKeySize, req.EncryptPublicKey))
+                {
+                    peer.Dispose();
                     return (SessionAuthResult.KeyExchangeFailed, null);
+                }
                 
-                return engine.JoinPeer(peer) 
-                    ? (SessionAuthResult.Ok, peer) 
-                    : (SessionAuthResult.InternalError, null);
+                if (engine.JoinPeer(peer))
+                    return (SessionAuthResult.Ok, peer);
+
+                peer.Dispose();
+                return (SessionAuthResult.InternalError, null);
             }
             case PeerKind.Server:
             {
                 var peer = new S2SPendingPeer(session);
-                return peer.TryKeyExchange(req.EncryptKeySize, req.EncryptPublicKey) 
-                    ? (SessionAuthResult.Ok, peer)
-                    : (SessionAuthResult.KeyExchangeFailed, null);
+                if (peer.TryKeyExchange(req.EncryptKeySize, req.EncryptPublicKey))
+                    return (SessionAuthResult.Ok, peer);
+
+                peer.Dispose();
+                return (SessionAuthResult.KeyExchangeFailed, null);
             }
             default:
                 return (SessionAuthResult.InvalidRequest, null);
@@ -80,7 +87,7 @@ internal class SessionAuthReqHandler : ProtocolHandlerBase<Session, SessionAuthR
     private static (SessionAuthResult, PeerBase) HandleReconnection(Session session, EngineBase engine, SessionAuthReq req)
     {
         var prevSession = engine.GetSession(req.SessionId);
-        PeerBase peer;
+        PeerBase peer = null;
         
         if (prevSession != null)
         {
@@ -88,11 +95,11 @@ internal class SessionAuthReqHandler : ProtocolHandlerBase<Session, SessionAuthR
                 return (SessionAuthResult.ReconnectionNotAllowed, null);
             
             peer = prevSession.Peer;
-            
             prevSession.Peer = null;
             prevSession.Close(CloseReason.ServerClosing);
         }
-        else
+
+        if (peer == null)
         {
             peer = engine.GetWaitingPeer(req.PeerId);
             if (peer == null) return (SessionAuthResult.PeerNotFound, null);
