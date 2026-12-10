@@ -1,0 +1,203 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 6 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore /p:UseSharedCompilation=false /p:BuildInParallel=false /m:1 /p:Deterministic=true /p:Optimize=true /p:IntermediateOutputPath="/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/obj/Release/net8.0/" /p:OutDir="/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0/" /p:OutputPath="/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0/" in /Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651
+// command took 0.72 sec and exited with 0
+// start dotnet  build -c Release --no-restore /p:UseSharedCompilation=false /p:BuildInParallel=false /m:1 /p:Deterministic=true /p:Optimize=true /p:IntermediateOutputPath="/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/obj/Release/net8.0/" /p:OutDir="/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0/" /p:OutputPath="/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0/" --output "/Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0/" in /Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651
+// command took 3.88 sec and exited with 0
+// ***** Done, took 00:00:04 (4.65 sec)   *****
+// Found 6 benchmarks:
+//   FiberBenchmarks.'BatchQueue Enqueue+DequeueBatch': DefaultJob [JobCount=100]
+//   FiberBenchmarks.'ThreadFiber Enqueue+Drain': DefaultJob [JobCount=100]
+//   FiberBenchmarks.'PoolFiber Enqueue+Drain': DefaultJob [JobCount=100]
+//   FiberBenchmarks.'BatchQueue Enqueue+DequeueBatch': DefaultJob [JobCount=1000]
+//   FiberBenchmarks.'ThreadFiber Enqueue+Drain': DefaultJob [JobCount=1000]
+//   FiberBenchmarks.'PoolFiber Enqueue+Drain': DefaultJob [JobCount=1000]
+
+// **************************
+// Benchmark: FiberBenchmarks.'BatchQueue Enqueue+DequeueBatch': DefaultJob [JobCount=100]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 1e4358d4-8cbe-4351-8b7e-b418dccd1651.dll --anonymousPipes 122 123 --benchmarkName "SP.Engine.Benchmarks.Micro.Benchmarks.FiberBenchmarks.BatchQueue_EnqueueDequeueBatch(JobCount: 100)" --job Default --benchmarkId 0 in /Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 8.0.0 (8.0.23.53103), Arm64 RyuJIT AdvSIMD
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AdvSIMD,AES,CRC32,DP,RDM,SHA1,SHA256 VectorSize=128
+// Job: DefaultJob
+
+OverheadJitting  1: 1 op, 130084.00 ns, 130.0840 us/op
+WorkloadJitting  1: 1 op, 664125.00 ns, 664.1250 us/op
+
+OverheadJitting  2: 16 op, 172542.00 ns, 10.7839 us/op
+WorkloadJitting  2: 16 op, 237250.00 ns, 14.8281 us/op
+
+WorkloadPilot    1: 16 op, 100208.00 ns, 6.2630 us/op
+WorkloadPilot    2: 32 op, 175542.00 ns, 5.4857 us/op
+WorkloadPilot    3: 64 op, 400333.00 ns, 6.2552 us/op
+WorkloadPilot    4: 128 op, 901500.00 ns, 7.0430 us/op
+WorkloadPilot    5: 256 op, 1496375.00 ns, 5.8452 us/op
+WorkloadPilot    6: 512 op, 2992625.00 ns, 5.8450 us/op
+WorkloadPilot    7: 1024 op, 5648042.00 ns, 5.5157 us/op
+WorkloadPilot    8: 2048 op, 11583375.00 ns, 5.6559 us/op
+WorkloadPilot    9: 4096 op, 22000208.00 ns, 5.3711 us/op
+WorkloadPilot   10: 8192 op, 45083208.00 ns, 5.5033 us/op
+WorkloadPilot   11: 16384 op, 78034917.00 ns, 4.7629 us/op
+WorkloadPilot   12: 32768 op, 52371250.00 ns, 1.5982 us/op
+WorkloadPilot   13: 65536 op, 106652334.00 ns, 1.6274 us/op
+WorkloadPilot   14: 131072 op, 225645083.00 ns, 1.7215 us/op
+WorkloadPilot   15: 262144 op, 445220916.00 ns, 1.6984 us/op
+WorkloadPilot   16: 524288 op, 847503833.00 ns, 1.6165 us/op
+
+OverheadWarmup   1: 524288 op, 862959.00 ns, 1.6460 ns/op
+OverheadWarmup   2: 524288 op, 862250.00 ns, 1.6446 ns/op
+OverheadWarmup   3: 524288 op, 861375.00 ns, 1.6429 ns/op
+OverheadWarmup   4: 524288 op, 876292.00 ns, 1.6714 ns/op
+OverheadWarmup   5: 524288 op, 923583.00 ns, 1.7616 ns/op
+OverheadWarmup   6: 524288 op, 930375.00 ns, 1.7745 ns/op
+OverheadWarmup   7: 524288 op, 901417.00 ns, 1.7193 ns/op
+OverheadWarmup   8: 524288 op, 889917.00 ns, 1.6974 ns/op
+OverheadWarmup   9: 524288 op, 891667.00 ns, 1.7007 ns/op
+OverheadWarmup  10: 524288 op, 855083.00 ns, 1.6309 ns/op
+
+OverheadActual   1: 524288 op, 857584.00 ns, 1.6357 ns/op
+OverheadActual   2: 524288 op, 911125.00 ns, 1.7378 ns/op
+OverheadActual   3: 524288 op, 855125.00 ns, 1.6310 ns/op
+OverheadActual   4: 524288 op, 862000.00 ns, 1.6441 ns/op
+OverheadActual   5: 524288 op, 851583.00 ns, 1.6243 ns/op
+OverheadActual   6: 524288 op, 851916.00 ns, 1.6249 ns/op
+OverheadActual   7: 524288 op, 929541.00 ns, 1.7730 ns/op
+OverheadActual   8: 524288 op, 917875.00 ns, 1.7507 ns/op
+OverheadActual   9: 524288 op, 872583.00 ns, 1.6643 ns/op
+OverheadActual  10: 524288 op, 860208.00 ns, 1.6407 ns/op
+OverheadActual  11: 524288 op, 861500.00 ns, 1.6432 ns/op
+OverheadActual  12: 524288 op, 885250.00 ns, 1.6885 ns/op
+OverheadActual  13: 524288 op, 922875.00 ns, 1.7602 ns/op
+OverheadActual  14: 524288 op, 971959.00 ns, 1.8539 ns/op
+OverheadActual  15: 524288 op, 974333.00 ns, 1.8584 ns/op
+OverheadActual  16: 524288 op, 936875.00 ns, 1.7869 ns/op
+
+WorkloadWarmup   1: 524288 op, 863978375.00 ns, 1.6479 us/op
+WorkloadWarmup   2: 524288 op, 885847334.00 ns, 1.6896 us/op
+WorkloadWarmup   3: 524288 op, 861233708.00 ns, 1.6427 us/op
+WorkloadWarmup   4: 524288 op, 880160709.00 ns, 1.6788 us/op
+WorkloadWarmup   5: 524288 op, 862257292.00 ns, 1.6446 us/op
+WorkloadWarmup   6: 524288 op, 870891458.00 ns, 1.6611 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 524288 op, 867368083.00 ns, 1.6544 us/op
+WorkloadActual   2: 524288 op, 850439458.00 ns, 1.6221 us/op
+WorkloadActual   3: 524288 op, 864356500.00 ns, 1.6486 us/op
+WorkloadActual   4: 524288 op, 877769167.00 ns, 1.6742 us/op
+WorkloadActual   5: 524288 op, 876289041.00 ns, 1.6714 us/op
+WorkloadActual   6: 524288 op, 855986583.00 ns, 1.6327 us/op
+WorkloadActual   7: 524288 op, 855416458.00 ns, 1.6316 us/op
+WorkloadActual   8: 524288 op, 841391292.00 ns, 1.6048 us/op
+WorkloadActual   9: 524288 op, 855812875.00 ns, 1.6323 us/op
+WorkloadActual  10: 524288 op, 860979750.00 ns, 1.6422 us/op
+WorkloadActual  11: 524288 op, 854678334.00 ns, 1.6302 us/op
+WorkloadActual  12: 524288 op, 879592541.00 ns, 1.6777 us/op
+WorkloadActual  13: 524288 op, 872984166.00 ns, 1.6651 us/op
+WorkloadActual  14: 524288 op, 862744416.00 ns, 1.6456 us/op
+WorkloadActual  15: 524288 op, 856961334.00 ns, 1.6345 us/op
+
+// AfterActualRun
+WorkloadResult   1: 524288 op, 866489166.50 ns, 1.6527 us/op
+WorkloadResult   2: 524288 op, 849560541.50 ns, 1.6204 us/op
+WorkloadResult   3: 524288 op, 863477583.50 ns, 1.6470 us/op
+WorkloadResult   4: 524288 op, 876890250.50 ns, 1.6725 us/op
+WorkloadResult   5: 524288 op, 875410124.50 ns, 1.6697 us/op
+WorkloadResult   6: 524288 op, 855107666.50 ns, 1.6310 us/op
+WorkloadResult   7: 524288 op, 854537541.50 ns, 1.6299 us/op
+WorkloadResult   8: 524288 op, 840512375.50 ns, 1.6032 us/op
+WorkloadResult   9: 524288 op, 854933958.50 ns, 1.6307 us/op
+WorkloadResult  10: 524288 op, 860100833.50 ns, 1.6405 us/op
+WorkloadResult  11: 524288 op, 853799417.50 ns, 1.6285 us/op
+WorkloadResult  12: 524288 op, 878713624.50 ns, 1.6760 us/op
+WorkloadResult  13: 524288 op, 872105249.50 ns, 1.6634 us/op
+WorkloadResult  14: 524288 op, 861865499.50 ns, 1.6439 us/op
+WorkloadResult  15: 524288 op, 856082417.50 ns, 1.6328 us/op
+// GC:  125 2 1 1048603616 524288
+// Threading:  0 0 524288
+
+// AfterAll
+// Benchmark Process 78285 has exited with code 0.
+
+Mean = 1.643 μs, StdErr = 0.005 μs (0.33%), N = 15, StdDev = 0.021 μs
+Min = 1.603 μs, Q1 = 1.630 μs, Median = 1.641 μs, Q3 = 1.658 μs, Max = 1.676 μs
+IQR = 0.028 μs, LowerFence = 1.589 μs, UpperFence = 1.700 μs
+ConfidenceInterval = [1.621 μs; 1.665 μs] (CI 99.9%), Margin = 0.022 μs (1.36% of Mean)
+Skewness = 0.07, Kurtosis = 1.96, MValue = 2
+
+// ** Remained 5 (83.3%) benchmark(s) to run. Estimated finish 2026-12-09 17:36 (0h 1m from now) **
+// **************************
+// Benchmark: FiberBenchmarks.'ThreadFiber Enqueue+Drain': DefaultJob [JobCount=100]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 1e4358d4-8cbe-4351-8b7e-b418dccd1651.dll --anonymousPipes 124 125 --benchmarkName "SP.Engine.Benchmarks.Micro.Benchmarks.FiberBenchmarks.ThreadFiber_EnqueueAndDrain(JobCount: 100)" --job Default --benchmarkId 1 in /Users/sangpil/GitHub/SP.Engine/Tools/SP.Engine.Benchmarks.Micro/bin/Release/net8.0/1e4358d4-8cbe-4351-8b7e-b418dccd1651/bin/Release/net8.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 8.0.0 (8.0.23.53103), Arm64 RyuJIT AdvSIMD
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AdvSIMD,AES,CRC32,DP,RDM,SHA1,SHA256 VectorSize=128
+// Job: DefaultJob
+
+OverheadJitting  1: 1 op, 85375.00 ns, 85.3750 us/op
+WorkloadJitting  1: 1 op, 854916.00 ns, 854.9160 us/op
+
+OverheadJitting  2: 16 op, 195417.00 ns, 12.2136 us/op
+WorkloadJitting  2: 16 op, 331125.00 ns, 20.6953 us/op
+
+WorkloadPilot    1: 16 op, 204875.00 ns, 12.8047 us/op
+WorkloadPilot    2: 32 op, 415625.00 ns, 12.9883 us/op
+WorkloadPilot    3: 64 op, 779708.00 ns, 12.1829 us/op
+WorkloadPilot    4: 128 op, 1922500.00 ns, 15.0195 us/op
+WorkloadPilot    5: 256 op, 3402667.00 ns, 13.2917 us/op
+WorkloadPilot    6: 512 op, 7205375.00 ns, 14.0730 us/op
+WorkloadPilot    7: 1024 op, 14501666.00 ns, 14.1618 us/op
+WorkloadPilot    8: 2048 op, 28395875.00 ns, 13.8652 us/op
+WorkloadPilot    9: 4096 op, 57670417.00 ns, 14.0797 us/op
+WorkloadPilot   10: 8192 op, 132808584.00 ns, 16.2120 us/op
+WorkloadPilot   11: 16384 op, 225853500.00 ns, 13.7850 us/op
+WorkloadPilot   12: 32768 op, 406450167.00 ns, 12.4039 us/op
+WorkloadPilot   13: 65536 op, 839345208.00 ns, 12.8074 us/op
+
+OverheadWarmup   1: 65536 op, 109708.00 ns, 1.6740 ns/op
+OverheadWarmup   2: 65536 op, 109083.00 ns, 1.6645 ns/op
+OverheadWarmup   3: 65536 op, 112792.00 ns, 1.7211 ns/op
+OverheadWarmup   4: 65536 op, 112000.00 ns, 1.7090 ns/op
+OverheadWarmup   5: 65536 op, 111875.00 ns, 1.7071 ns/op
+OverheadWarmup   6: 65536 op, 109625.00 ns, 1.6727 ns/op
+OverheadWarmup   7: 65536 op, 112125.00 ns, 1.7109 ns/op
+OverheadWarmup   8: 65536 op, 111833.00 ns, 1.7064 ns/op
+
+OverheadActual   1: 65536 op, 112375.00 ns, 1.7147 ns/op
+OverheadActual   2: 65536 op, 109125.00 ns, 1.6651 ns/op
+OverheadActual   3: 65536 op, 123542.00 ns, 1.8851 ns/op
+OverheadActual   4: 65536 op, 121458.00 ns, 1.8533 ns/op
+OverheadActual   5: 65536 op, 113250.00 ns, 1.7281 ns/op
+OverheadActual   6: 65536 op, 122375.00 ns, 1.8673 ns/op
+OverheadActual   7: 65536 op, 121792.00 ns, 1.8584 ns/op
+OverheadActual   8: 65536 op, 112166.00 ns, 1.7115 ns/op
+OverheadActual   9: 65536 op, 112000.00 ns, 1.7090 ns/op
+OverheadActual  10: 65536 op, 122000.00 ns, 1.8616 ns/op
+OverheadActual  11: 65536 op, 112666.00 ns, 1.7191 ns/op
+OverheadActual  12: 65536 op, 112041.00 ns, 1.7096 ns/op
+OverheadActual  13: 65536 op, 111791.00 ns, 1.7058 ns/op
+OverheadActual  14: 65536 op, 111791.00 ns, 1.7058 ns/op
+OverheadActual  15: 65536 op, 112083.00 ns, 1.7103 ns/op
+
+WorkloadWarmup   1: 65536 op, 925876625.00 ns, 14.1278 us/op
+WorkloadWarmup   2: 65536 op, 873056666.00 ns, 13.3218 us/op
+WorkloadWarmup   3: 65536 op, 788473584.00 ns, 12.0312 us/op
+WorkloadWarmup   4: 65536 op, 786682625.00 ns, 12.0038 us/op
+WorkloadWarmup   5: 65536 op, 775042041.00 ns, 11.8262 us/op
+WorkloadWarmup   6: 65536 op, 772279375.00 ns, 11.7840 us/op
+WorkloadWarmup   7: 65536 op, 784310917.00 ns, 11.9676 us/op

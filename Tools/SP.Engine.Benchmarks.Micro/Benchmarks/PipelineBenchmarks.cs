@@ -17,6 +17,7 @@ public class PipelineBenchmarks
     private byte[] _cipher = null!;
     private byte[] _decrypted = null!;
     private byte[] _compressed = null!;
+    private int _compressedLength;
     private byte[] _decompressed = null!;
 
     private AesGcmEncryptor _encryptor = null!;
@@ -45,7 +46,7 @@ public class PipelineBenchmarks
         _decompressed = new byte[PayloadSize];
 
         _encryptor.Encrypt(_plain, _cipher);
-        _compressor.Compress(_plain, _compressed);
+        _compressedLength = _compressor.Compress(_plain, _compressed);
 
         _fragmentAssembler = new FragmentAssembler(cleanupTimeoutSec: 10, pendingMessageThreshold: 1024, maxPayloadLength: 65536);
     }
@@ -71,7 +72,7 @@ public class PipelineBenchmarks
 
     [Benchmark(Description = "LZ4 Decompress")]
     public int Lz4_Decompress()
-        => _compressor.Decompress(_compressed, _decompressed);
+        => _compressor.Decompress(_compressed.AsSpan(0, _compressedLength), _decompressed);
 
     [Benchmark(Description = "FragmentAssembler (4-Fragment Reassembly)")]
     public int FragmentAssembler_Reassemble4()

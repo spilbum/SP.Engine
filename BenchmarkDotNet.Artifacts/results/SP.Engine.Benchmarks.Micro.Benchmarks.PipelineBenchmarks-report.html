@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>SP.Engine.Benchmarks.Micro.Benchmarks.PipelineBenchmarks-20261210-114714</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, macOS 27.0.1 (26A434) [Darwin 27.0.0]
+Apple M4 Pro, 1 CPU, 14 logical and 14 physical cores
+.NET SDK 9.0.306
+  [Host]     : .NET 8.0.0 (8.0.23.53103), Arm64 RyuJIT AdvSIMD
+  DefaultJob : .NET 8.0.0 (8.0.23.53103), Arm64 RyuJIT AdvSIMD
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method                               </th><th>PayloadSize</th><th>Mean  </th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>&#39;AesGcm Encrypt&#39;</td><td>64</td><td>1,307.997 ns</td><td>8.4225 ns</td><td>7.4663 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;AesGcm Decrypt&#39;</td><td>64</td><td>1,206.418 ns</td><td>5.9486 ns</td><td>5.2733 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Compress&#39;</td><td>64</td><td>468.053 ns</td><td>9.3725 ns</td><td>16.1670 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Decompress&#39;</td><td>64</td><td>7.192 ns</td><td>0.0206 ns</td><td>0.0183 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;FragmentAssembler (4-Fragment Reassembly)&#39;</td><td>64</td><td>343.415 ns</td><td>0.9867 ns</td><td>0.9230 ns</td><td>0.0048</td><td>40 B</td>
+</tr><tr><td>&#39;AesGcm Encrypt&#39;</td><td>512</td><td>1,415.515 ns</td><td>4.7479 ns</td><td>3.9647 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;AesGcm Decrypt&#39;</td><td>512</td><td>1,324.709 ns</td><td>4.8087 ns</td><td>4.4981 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Compress&#39;</td><td>512</td><td>509.238 ns</td><td>10.1106 ns</td><td>24.2244 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Decompress&#39;</td><td>512</td><td>21.924 ns</td><td>0.0522 ns</td><td>0.0488 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;FragmentAssembler (4-Fragment Reassembly)&#39;</td><td>512</td><td>369.826 ns</td><td>7.3086 ns</td><td>6.8365 ns</td><td>0.0048</td><td>40 B</td>
+</tr><tr><td>&#39;AesGcm Encrypt&#39;</td><td>1400</td><td>1,531.621 ns</td><td>7.1686 ns</td><td>5.9861 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;AesGcm Decrypt&#39;</td><td>1400</td><td>1,441.262 ns</td><td>5.9873 ns</td><td>5.6005 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Compress&#39;</td><td>1400</td><td>547.044 ns</td><td>10.8820 ns</td><td>26.4884 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Decompress&#39;</td><td>1400</td><td>56.721 ns</td><td>0.1310 ns</td><td>0.1161 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;FragmentAssembler (4-Fragment Reassembly)&#39;</td><td>1400</td><td>396.177 ns</td><td>6.0218 ns</td><td>5.3381 ns</td><td>0.0048</td><td>40 B</td>
+</tr><tr><td>&#39;AesGcm Encrypt&#39;</td><td>4096</td><td>1,872.899 ns</td><td>9.7352 ns</td><td>8.6300 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;AesGcm Decrypt&#39;</td><td>4096</td><td>1,820.055 ns</td><td>14.5169 ns</td><td>13.5791 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Compress&#39;</td><td>4096</td><td>659.237 ns</td><td>13.2041 ns</td><td>26.3700 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;LZ4 Decompress&#39;</td><td>4096</td><td>148.174 ns</td><td>0.2569 ns</td><td>0.2278 ns</td><td>-</td><td>-</td>
+</tr><tr><td>&#39;FragmentAssembler (4-Fragment Reassembly)&#39;</td><td>4096</td><td>465.652 ns</td><td>5.1749 ns</td><td>4.8406 ns</td><td>0.0048</td><td>40 B</td>
+</tr></tbody></table>
+</body>
+</html>

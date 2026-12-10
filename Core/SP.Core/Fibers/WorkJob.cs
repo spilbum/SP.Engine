@@ -44,6 +44,7 @@ namespace SP.Core.Fibers
             {
                 Name = action.Method.Name;
                 _action = action;
+                _disposed = 0;
             }
 
             public void Execute()
@@ -75,6 +76,7 @@ namespace SP.Core.Fibers
                 Name = run.Method.Name;
                 _run = run;
                 _state = state;
+                _disposed = 0;
             }
 
             public void Execute()
@@ -107,6 +109,7 @@ namespace SP.Core.Fibers
             {
                 Name = run.Method.Name;
                 _run = run; _s1 = s1; _s2 = s2;
+                _disposed = 0;
             }
 
             public void Execute()
@@ -141,6 +144,7 @@ namespace SP.Core.Fibers
             {
                 Name = run.Method.Name;
                 _run = run; _s1 = s1; _s2 = s2; _s3 = s3;
+                _disposed = 0;
             }
 
             public void Execute()

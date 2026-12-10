@@ -89,7 +89,6 @@ public class ReliableMessageProcessorBenchmarks
         if (_sendProcessor.RegisterInFlight(msg, out var inFlight))
         {
             var seq = inFlight.SequenceNumber;
-            inFlight.Dispose();
             _sendProcessor.AcknowledgeInFlight(seq + 1);
         }
         msg.Dispose();

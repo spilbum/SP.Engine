@@ -44,7 +44,7 @@ public class TcpNetworkSession(Socket client, SocketSendContext sendContext, Soc
 
             var client = Volatile.Read(ref _client);
             if (client == null)
-                return;
+                break;
             
             bool pending;
             try
@@ -147,7 +147,10 @@ public class TcpNetworkSession(Socket client, SocketSendContext sendContext, Soc
             
             var client = Volatile.Read(ref _client);
             if (client == null)
+            {
+                Interlocked.Exchange(ref _isSending, 0);
                 return;
+            }
 
             var context = Volatile.Read(ref _sendContext);
             if (context == null)

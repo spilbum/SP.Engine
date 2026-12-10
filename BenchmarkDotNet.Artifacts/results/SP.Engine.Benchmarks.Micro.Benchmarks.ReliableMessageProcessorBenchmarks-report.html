@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>SP.Engine.Benchmarks.Micro.Benchmarks.ReliableMessageProcessorBenchmarks-20261210-141228</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, macOS 27.0.1 (26A434) [Darwin 27.0.0]
+Apple M4 Pro, 1 CPU, 14 logical and 14 physical cores
+.NET SDK 9.0.306
+  [Host]     : .NET 8.0.0 (8.0.23.53103), Arm64 RyuJIT AdvSIMD
+  DefaultJob : .NET 8.0.0 (8.0.23.53103), Arm64 RyuJIT AdvSIMD
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method                                        </th><th>InFlightLimit</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>&#39;RegisterInFlight + AcknowledgeInFlight&#39;</td><td>256</td><td>56.37 ns</td><td>0.250 ns</td><td>0.234 ns</td><td>-</td>
+</tr><tr><td>&#39;ReceiveIngestMessage (In-Order Fast Path)&#39;</td><td>256</td><td>25.18 ns</td><td>0.181 ns</td><td>0.169 ns</td><td>-</td>
+</tr><tr><td>&#39;ReceiveIngestMessage (4-Packet Out-of-Order Burst)&#39;</td><td>256</td><td>149.70 ns</td><td>1.344 ns</td><td>1.257 ns</td><td>-</td>
+</tr><tr><td>&#39;PrepareRetransmissions (Half-Full Window Scan)&#39;</td><td>256</td><td>21.71 ns</td><td>0.038 ns</td><td>0.034 ns</td><td>-</td>
+</tr><tr><td>&#39;RegisterInFlight + AcknowledgeInFlight&#39;</td><td>1024</td><td>57.67 ns</td><td>0.497 ns</td><td>0.465 ns</td><td>-</td>
+</tr><tr><td>&#39;ReceiveIngestMessage (In-Order Fast Path)&#39;</td><td>1024</td><td>25.09 ns</td><td>0.234 ns</td><td>0.219 ns</td><td>-</td>
+</tr><tr><td>&#39;ReceiveIngestMessage (4-Packet Out-of-Order Burst)&#39;</td><td>1024</td><td>156.32 ns</td><td>0.981 ns</td><td>0.870 ns</td><td>-</td>
+</tr><tr><td>&#39;PrepareRetransmissions (Half-Full Window Scan)&#39;</td><td>1024</td><td>22.04 ns</td><td>0.047 ns</td><td>0.044 ns</td><td>-</td>
+</tr><tr><td>&#39;RegisterInFlight + AcknowledgeInFlight&#39;</td><td>2048</td><td>57.38 ns</td><td>0.110 ns</td><td>0.092 ns</td><td>-</td>
+</tr><tr><td>&#39;ReceiveIngestMessage (In-Order Fast Path)&#39;</td><td>2048</td><td>25.27 ns</td><td>0.144 ns</td><td>0.135 ns</td><td>-</td>
+</tr><tr><td>&#39;ReceiveIngestMessage (4-Packet Out-of-Order Burst)&#39;</td><td>2048</td><td>152.35 ns</td><td>1.492 ns</td><td>1.246 ns</td><td>-</td>
+</tr><tr><td>&#39;PrepareRetransmissions (Half-Full Window Scan)&#39;</td><td>2048</td><td>22.10 ns</td><td>0.038 ns</td><td>0.035 ns</td><td>-</td>
+</tr></tbody></table>
+</body>
+</html>

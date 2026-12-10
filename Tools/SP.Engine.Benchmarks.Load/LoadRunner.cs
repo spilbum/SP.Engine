@@ -150,7 +150,16 @@ public sealed class LoadRunner
             await Task.Delay(10, ct);
         }
 
-        return peers.Where(p => p.IsConnected).ToList();
+        var connectedPeers = new List<BenchPeer>(peers.Count);
+        foreach (var peer in peers)
+        {
+            if (peer.IsConnected)
+                connectedPeers.Add(peer);
+            else
+                peer.Close();
+        }
+
+        return connectedPeers;
     }
 
     private List<Task> StartWorkers(List<BenchPeer> peers, CancellationToken ct)

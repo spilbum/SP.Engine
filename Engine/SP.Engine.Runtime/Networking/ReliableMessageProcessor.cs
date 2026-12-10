@@ -9,11 +9,11 @@ namespace SP.Engine.Runtime.Networking
 {
     public class RetransmissionTrackerPool
     {
-        private readonly ConcurrentStack<RetransmissionTracker> _pool = new ConcurrentStack<RetransmissionTracker>();
+        private readonly ConcurrentQueue<RetransmissionTracker> _pool = new ConcurrentQueue<RetransmissionTracker>();
 
         public RetransmissionTracker Rent(TcpMessage message, int initialRtoMs, int maxAttempts)
         {
-            if (!_pool.TryPop(out var tracker))
+            if (!_pool.TryDequeue(out var tracker))
                 return new RetransmissionTracker(message, initialRtoMs, maxAttempts);
                     
             tracker.Reset(message, initialRtoMs, maxAttempts);
@@ -23,7 +23,7 @@ namespace SP.Engine.Runtime.Networking
         public void Return(RetransmissionTracker tracker)
         {
             tracker.Clear();
-            _pool.Push(tracker);   
+            _pool.Enqueue(tracker);   
         }
 
         public void Clear()

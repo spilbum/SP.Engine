@@ -20,7 +20,7 @@ public sealed record BenchOptions
     public int DurationSeconds { get; init; } = 30;
     public int ConnectTimeoutSeconds { get; init; } = 30;
     public int ConnectBatchSize { get; init; } = 50;
-    public int ConnectBatchDelayMs { get; init; } = 20;
+    public int ConnectBatchDelayMs { get; init; } = 50;
     public string OutputDir { get; init; } = "./benchmarks";
 
     public static bool TryParse(string[] args, out BenchOptions options, out string? error)
